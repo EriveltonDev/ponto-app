@@ -1,9 +1,10 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu } from 'electron'
 import electronUpdater from 'electron-updater'
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient as PrismaClientInstance } from '@prisma/client'
 import PDFDocument from 'pdfkit'
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { calculateDayBalance } from '../shared/accounting'
 import type {
@@ -19,7 +20,9 @@ import type {
 } from '../shared/types'
 
 let mainWindow: BrowserWindow | undefined
-let prisma: PrismaClient
+let prisma: PrismaClientInstance
+const require = createRequire(import.meta.url)
+const { PrismaClient } = require('@prisma/client') as typeof import('@prisma/client')
 const { autoUpdater } = electronUpdater
 let updateStatus: UpdateStatus = { status: 'unsupported' }
 let availableUpdateVersion = app.getVersion()
