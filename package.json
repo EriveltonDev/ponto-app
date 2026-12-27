@@ -1,7 +1,7 @@
 {
   "name": "ponto",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "main": "out/main/index.js",
   "description": "Aplicativo desktop para controle de jornada e banco de horas",
