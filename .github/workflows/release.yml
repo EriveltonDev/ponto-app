@@ -32,7 +32,33 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Gerar e publicar o instalador
-        run: npm run package -- --publish always
+      - name: Gerar e publicar o instalador Windows
+        run: npm run package -- --win nsis --publish always
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  release-linux:
+    needs: release-windows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Conferir a versão da tag
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          test "v$VERSION" = "$GITHUB_REF_NAME"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar e publicar o pacote Linux
+        run: npm run package -- --linux deb --publish always
         env:
           GH_TOKEN: ${{ github.token }}

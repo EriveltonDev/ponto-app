@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-Na primeira execução, crie o PIN do gestor e cadastre o primeiro colaborador. Para gerar o instalador do Windows, execute `npm run package`. Os testes das regras de saldo podem ser executados com `npm test`.
+Na primeira execução, crie o PIN do gestor e cadastre o primeiro colaborador. Para gerar o instalador do Windows, execute `npm run package`. Em Linux, gere o pacote `.deb` com `npm run package -- --linux deb`. Os testes das regras de saldo podem ser executados com `npm test`.
 
 ## Dados e atualizações
 
@@ -31,7 +31,7 @@ npm version patch
 git push origin main --follow-tags
 ```
 
-`npm version patch` aumenta a versão e cria a tag `vX.Y.Z`. Ao receber essa tag, o GitHub Actions gera o instalador NSIS do Windows e publica um release com os arquivos usados pelo updater. Para uma versão menor ou maior, use `npm version minor` ou `npm version major`.
+`npm version patch` aumenta a versão e cria a tag `vX.Y.Z`. Ao receber essa tag, o GitHub Actions gera o instalador NSIS do Windows e o pacote `.deb` do Linux, e publica ambos no mesmo release com os arquivos usados pelo updater. Para uma versão menor ou maior, use `npm version minor` ou `npm version major`.
 
 O PIN do gestor é armazenado como hash com salt. O banco contém dados pessoais, portanto o computador e a conta do Windows devem permanecer protegidos e o arquivo deve ser incluído em backups seguros.
 

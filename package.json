@@ -74,6 +74,13 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
+    },
+    "linux": {
+      "target": [
+        "deb"
+      ],
+      "category": "Office",
+      "maintainer": "EriveltonDev <eriveltondesousa26@gmail.com>"
     }
   }
 }
