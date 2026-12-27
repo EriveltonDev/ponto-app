@@ -1,7 +1,7 @@
 {
   "name": "ponto",
   "private": true,
-  "version": "1.0.5",
+  "version": "1.0.6",
   "type": "module",
   "main": "out/main/index.js",
   "description": "Aplicativo desktop para controle de jornada e banco de horas",
@@ -56,7 +56,8 @@
     },
     "files": [
       "out/**/*",
-      "package.json"
+      "package.json",
+      "node_modules/.prisma/**/*"
     ],
     "extraResources": [
       {
