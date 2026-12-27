@@ -26,6 +26,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
+import appIcon from './app-icon.svg'
 import { PUNCH_LABELS, type AdjustmentView, type AppSnapshot, type CreateEmployeeInput, type Employee, type UpdateStatus } from '../shared/types'
 
 type Section = 'dashboard' | 'solicitacoes' | 'calendario' | 'usuarios'
@@ -193,7 +194,7 @@ function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand"><span className="brand-mark"><Clock3 size={18} /></span><span>Ponto<span className="brand-dot">.</span></span></div>
+        <div className="brand"><img className="brand-mark" src={appIcon} alt="" /><span>Ponto<span className="brand-dot">.</span></span></div>
         <div className="workspace-label">ESPAÇO DE TRABALHO</div>
         <nav className="side-nav" aria-label="Navegação principal">
           {navItems.map(({ id, label, icon: Icon }) => (
@@ -524,7 +525,7 @@ function PinSetup({ onSave, busy, error, isChange = false }: { onSave: (pin: str
     setLocalError('')
     onSave(pin, isChange ? currentPin : undefined)
   }
-  return isChange ? <form className="form-stack" onSubmit={submit}><div className="form-callout"><KeyRound size={17} /><span>Use o PIN atual para definir uma nova credencial de aprovação.</span></div><label className="field"><span>PIN atual</span><input type="password" value={currentPin} onChange={(event) => setCurrentPin(event.target.value.replace(/\D/g, '').slice(0, 12))} inputMode="numeric" autoComplete="current-password" required /></label><PinFields pin={pin} confirm={confirm} setPin={setPin} setConfirm={setConfirm} /><FormError error={localError || error} /><div className="modal-actions"><button type="submit" className="button button-primary" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16} /> : <ShieldCheck size={16} />} Salvar novo PIN</button></div></form> : <div className="onboarding-screen"><div className="onboarding-card"><div className="onboarding-brand"><span className="brand-mark"><Clock3 size={18} /></span> Ponto<span className="brand-dot">.</span></div><div className="onboarding-icon"><KeyRound size={22} /></div><p className="eyebrow">CONFIGURAÇÃO INICIAL</p><h1>Proteja as aprovações</h1><p className="muted">Crie um PIN de gestor para autorizar ajustes de ponto. Ele será armazenado de forma protegida neste computador.</p><form className="form-stack" onSubmit={submit}><PinFields pin={pin} confirm={confirm} setPin={setPin} setConfirm={setConfirm} /><FormError error={localError || error} /><button type="submit" className="button button-primary full-button" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16} /> : <ShieldCheck size={16} />} Criar PIN e continuar</button></form><div className="security-foot"><ShieldCheck size={14} /> O PIN nunca é salvo em texto simples.</div></div></div>
+  return isChange ? <form className="form-stack" onSubmit={submit}><div className="form-callout"><KeyRound size={17} /><span>Use o PIN atual para definir uma nova credencial de aprovação.</span></div><label className="field"><span>PIN atual</span><input type="password" value={currentPin} onChange={(event) => setCurrentPin(event.target.value.replace(/\D/g, '').slice(0, 12))} inputMode="numeric" autoComplete="current-password" required /></label><PinFields pin={pin} confirm={confirm} setPin={setPin} setConfirm={setConfirm} /><FormError error={localError || error} /><div className="modal-actions"><button type="submit" className="button button-primary" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16} /> : <ShieldCheck size={16} />} Salvar novo PIN</button></div></form> : <div className="onboarding-screen"><div className="onboarding-card"><div className="onboarding-brand"><img className="brand-mark" src={appIcon} alt="" /> Ponto<span className="brand-dot">.</span></div><div className="onboarding-icon"><KeyRound size={22} /></div><p className="eyebrow">CONFIGURAÇÃO INICIAL</p><h1>Proteja as aprovações</h1><p className="muted">Crie um PIN de gestor para autorizar ajustes de ponto. Ele será armazenado de forma protegida neste computador.</p><form className="form-stack" onSubmit={submit}><PinFields pin={pin} confirm={confirm} setPin={setPin} setConfirm={setConfirm} /><FormError error={localError || error} /><button type="submit" className="button button-primary full-button" disabled={busy}>{busy ? <LoaderCircle className="spin" size={16} /> : <ShieldCheck size={16} />} Criar PIN e continuar</button></form><div className="security-foot"><ShieldCheck size={14} /> O PIN nunca é salvo em texto simples.</div></div></div>
 }
 
 function PinFields({ pin, confirm, setPin, setConfirm }: { pin: string; confirm: string; setPin: (value: string) => void; setConfirm: (value: string) => void }) {
@@ -532,7 +533,7 @@ function PinFields({ pin, confirm, setPin, setConfirm }: { pin: string; confirm:
 }
 
 function Onboarding({ busy, error, onCreate }: { busy: boolean; error: string; onCreate: (input: CreateEmployeeInput) => void }) {
-  return <div className="onboarding-screen"><div className="onboarding-card onboarding-welcome"><div className="onboarding-brand"><span className="brand-mark"><Clock3 size={18} /></span> Ponto<span className="brand-dot">.</span></div><div className="onboarding-icon"><Users size={22} /></div><p className="eyebrow">PRIMEIRO COLABORADOR</p><h1>Vamos começar</h1><p className="muted">Cadastre a primeira pessoa para configurar a jornada e registrar os pontos.</p><EmployeeForm busy={busy} error={error} onSubmit={onCreate} /></div></div>
+  return <div className="onboarding-screen"><div className="onboarding-card onboarding-welcome"><div className="onboarding-brand"><img className="brand-mark" src={appIcon} alt="" /> Ponto<span className="brand-dot">.</span></div><div className="onboarding-icon"><Users size={22} /></div><p className="eyebrow">PRIMEIRO COLABORADOR</p><h1>Vamos começar</h1><p className="muted">Cadastre a primeira pessoa para configurar a jornada e registrar os pontos.</p><EmployeeForm busy={busy} error={error} onSubmit={onCreate} /></div></div>
 }
 
 function EmployeeForm({ busy, error = '', onSubmit, onCancel }: { busy: boolean; error?: string; onSubmit: (input: CreateEmployeeInput) => void; onCancel?: () => void }) {

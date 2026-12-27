@@ -69,6 +69,10 @@
       {
         "from": "prisma/migrations",
         "to": "prisma/migrations"
+      },
+      {
+        "from": "build/icons/ponto.png",
+        "to": "ponto.png"
       }
     ],
     "asarUnpack": [
@@ -76,7 +80,8 @@
       "**/node_modules/@prisma/**"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "build/icons/ponto.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -86,6 +91,7 @@
       "target": [
         "deb"
       ],
+      "icon": "build/icons/ponto.png",
       "category": "Office",
       "maintainer": "EriveltonDev <eriveltondesousa26@gmail.com>"
     }

@@ -184,12 +184,17 @@ const initializeDatabase = async () => {
 }
 
 const createWindow = async () => {
+  const iconPath = app.isPackaged
+    ? join(process.resourcesPath, 'ponto.png')
+    : join(app.getAppPath(), 'build/icons/ponto.png')
+
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 920,
     minWidth: 1060,
     minHeight: 720,
     backgroundColor: '#f7f8fa',
+    icon: iconPath,
     title: 'Ponto',
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
@@ -580,6 +585,8 @@ const registerHandlers = () => {
 
 const formatMinutes = (minutes: number) => `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}`
 const formatSignedMinutes = (minutes: number) => `${minutes < 0 ? '-' : '+'}${formatMinutes(Math.abs(minutes))}`
+
+app.setAppUserModelId('br.com.ponto.desktop')
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null)
