@@ -12,6 +12,14 @@ const api: DesktopApi = {
   deleteHoliday: (date) => ipcRenderer.invoke('holiday:delete', date),
   setAdminPin: (input) => ipcRenderer.invoke('admin-pin:set', input),
   exportReport: (input) => ipcRenderer.invoke('report:export', input),
+  getUpdateStatus: () => ipcRenderer.invoke('updater:status'),
+  checkForUpdates: () => ipcRenderer.invoke('updater:check'),
+  installUpdate: () => ipcRenderer.invoke('updater:install'),
+  onUpdateStatus: (listener) => {
+    const handleUpdateStatus = (_event: Electron.IpcRendererEvent, status: Parameters<typeof listener>[0]) => listener(status)
+    ipcRenderer.on('updater:status', handleUpdateStatus)
+    return () => ipcRenderer.removeListener('updater:status', handleUpdateStatus)
+  },
 }
 
 contextBridge.exposeInMainWorld('ponto', api)

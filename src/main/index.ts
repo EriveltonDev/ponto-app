@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu } from 'electron'
+import electronUpdater from 'electron-updater'
 import { PrismaClient } from '@prisma/client'
 import PDFDocument from 'pdfkit'
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
@@ -14,10 +15,70 @@ import type {
   Employee,
   HolidayView,
   PunchView,
+  UpdateStatus,
 } from '../shared/types'
 
 let mainWindow: BrowserWindow | undefined
 let prisma: PrismaClient
+const { autoUpdater } = electronUpdater
+let updateStatus: UpdateStatus = { status: 'unsupported' }
+let availableUpdateVersion = app.getVersion()
+let pendingUpdateCheck: Promise<UpdateStatus> | undefined
+
+const publishUpdateStatus = (status: UpdateStatus) => {
+  updateStatus = status
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updater:status', status)
+}
+
+const initializeUpdater = () => {
+  if (!app.isPackaged) return
+
+  autoUpdater.autoDownload = true
+  autoUpdater.autoInstallOnAppQuit = false
+  autoUpdater.on('checking-for-update', () => publishUpdateStatus({ status: 'checking' }))
+  autoUpdater.on('update-available', (info) => {
+    availableUpdateVersion = info.version
+    publishUpdateStatus({ status: 'available', version: info.version })
+  })
+  autoUpdater.on('update-not-available', () => publishUpdateStatus({ status: 'not-available' }))
+  autoUpdater.on('download-progress', (progress) =>
+    publishUpdateStatus({
+      status: 'downloading',
+      version: availableUpdateVersion,
+      percent: Math.round(progress.percent),
+    }),
+  )
+  autoUpdater.on('update-downloaded', (info) =>
+    publishUpdateStatus({ status: 'downloaded', version: info.version }),
+  )
+  autoUpdater.on('update-cancelled', () => publishUpdateStatus({ status: 'not-available' }))
+  autoUpdater.on('error', (error) =>
+    publishUpdateStatus({ status: 'error', message: error.message || 'Não foi possível verificar atualizações.' }),
+  )
+}
+
+const checkForUpdates = (): Promise<UpdateStatus> => {
+  if (!app.isPackaged) return Promise.resolve(updateStatus)
+  if (['available', 'downloading', 'downloaded'].includes(updateStatus.status)) {
+    return Promise.resolve(updateStatus)
+  }
+  if (pendingUpdateCheck) return pendingUpdateCheck
+
+  publishUpdateStatus({ status: 'checking' })
+  pendingUpdateCheck = autoUpdater.checkForUpdates()
+    .then(() => updateStatus)
+    .catch((error: unknown) => {
+      publishUpdateStatus({
+        status: 'error',
+        message: error instanceof Error ? error.message : 'Não foi possível verificar atualizações.',
+      })
+      return updateStatus
+    })
+    .finally(() => {
+      pendingUpdateCheck = undefined
+    })
+  return pendingUpdateCheck
+}
 
 const dateKey = (date: Date) => {
   const year = date.getFullYear()
@@ -260,6 +321,13 @@ const assertEmployee = async (employeeId: number) => {
 }
 
 const registerHandlers = () => {
+  ipcMain.handle('updater:status', () => updateStatus)
+  ipcMain.handle('updater:check', () => checkForUpdates())
+  ipcMain.handle('updater:install', () => {
+    if (updateStatus.status !== 'downloaded') throw new Error('A atualização ainda não foi baixada.')
+    autoUpdater.quitAndInstall()
+  })
+
   ipcMain.handle('snapshot:get', (_event, employeeId?: number) => buildSnapshot(employeeId))
 
   ipcMain.handle('employee:create', async (_event, input: CreateEmployeeInput): Promise<Employee> => {
@@ -514,7 +582,9 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(null)
   await initializeDatabase()
   registerHandlers()
+  initializeUpdater()
   await createWindow()
+  if (app.isPackaged) void checkForUpdates()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) void createWindow()
   })

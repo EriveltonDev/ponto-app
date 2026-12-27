@@ -67,6 +67,12 @@ export interface CreateAdjustmentInput {
   reason: string
 }
 
+export type UpdateStatus =
+  | { status: 'unsupported' | 'checking' | 'not-available' }
+  | { status: 'available' | 'downloaded'; version: string }
+  | { status: 'downloading'; version: string; percent: number }
+  | { status: 'error'; message: string }
+
 export interface DesktopApi {
   getSnapshot(employeeId?: number): Promise<AppSnapshot>
   createEmployee(input: CreateEmployeeInput): Promise<Employee>
@@ -78,4 +84,8 @@ export interface DesktopApi {
   deleteHoliday(date: string): Promise<void>
   setAdminPin(input: { newPin: string; currentPin?: string }): Promise<void>
   exportReport(input: { employeeId: number; month: string }): Promise<string | null>
+  getUpdateStatus(): Promise<UpdateStatus>
+  checkForUpdates(): Promise<UpdateStatus>
+  installUpdate(): Promise<void>
+  onUpdateStatus(listener: (status: UpdateStatus) => void): () => void
 }

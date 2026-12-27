@@ -53,6 +53,7 @@ input, select, textarea { color: var(--ink); }
 .breadcrumb span { padding: 0 9px; color: #c4cad2; }
 .breadcrumb strong { color: #526073; font-weight: 600; }
 .topbar-actions { display: flex; align-items: center; gap: 17px; }
+.update-button { min-height: 33px; gap: 6px; padding: 0 10px; font-size: 10px; }
 .today-chip { display: flex; align-items: center; gap: 9px; color: #7d8998; font-size: 11px; text-transform: capitalize; }
 .today-chip .status-dot { width: 6px; height: 6px; }
 .topbar-divider { width: 1px; height: 25px; background: var(--line); }
@@ -306,6 +307,8 @@ h2 { margin: 0; font-size: 16px; letter-spacing: -.28px; font-weight: 700; }
   .sidebar { width: 215px; flex-basis: 215px; }
   .content-area { padding: 25px 26px 34px; }
   .topbar { padding: 0 26px; }
+  .topbar-actions { gap: 10px; }
+  .today-chip { font-size: 10px; }
   .summary-grid { gap: 10px; }
   .summary-card { padding: 15px; }
   .dashboard-columns { gap: 12px; }

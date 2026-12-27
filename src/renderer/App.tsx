@@ -17,6 +17,7 @@ import {
   KeyRound,
   LoaderCircle,
   Plus,
+  RefreshCw,
   Settings,
   ShieldCheck,
   Trash2,
@@ -25,7 +26,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
-import { PUNCH_LABELS, type AdjustmentView, type AppSnapshot, type CreateEmployeeInput, type Employee } from '../shared/types'
+import { PUNCH_LABELS, type AdjustmentView, type AppSnapshot, type CreateEmployeeInput, type Employee, type UpdateStatus } from '../shared/types'
 
 type Section = 'dashboard' | 'solicitacoes' | 'calendario' | 'usuarios'
 
@@ -73,6 +74,7 @@ function App() {
   const [success, setSuccess] = useState('')
   const [clock, setClock] = useState(() => new Date())
   const [reviewTarget, setReviewTarget] = useState<{ id: number; approve: boolean } | null>(null)
+  const [updateStatus, setUpdateStatus] = useState<UpdateStatus>({ status: 'unsupported' })
 
   const refresh = useCallback(async (employeeId = selectedEmployeeId) => {
     if (!window.ponto?.getSnapshot) throw new Error('A comunicação com o aplicativo não foi carregada. Reinicie o Ponto.')
@@ -91,6 +93,41 @@ function App() {
       window.clearInterval(timer)
     }
   }, [refresh])
+
+  useEffect(() => {
+    let disposed = false
+    const unsubscribe = window.ponto.onUpdateStatus(setUpdateStatus)
+    void window.ponto.getUpdateStatus().then((status) => {
+      if (!disposed) setUpdateStatus(status)
+    })
+    return () => {
+      disposed = true
+      unsubscribe()
+    }
+  }, [])
+
+  const updateButtonBusy = ['checking', 'available', 'downloading'].includes(updateStatus.status)
+  const updateButtonLabel = updateStatus.status === 'downloaded'
+    ? 'Atualizar agora'
+    : updateStatus.status === 'checking'
+      ? 'Verificando…'
+      : updateStatus.status === 'available'
+        ? 'Preparando…'
+        : updateStatus.status === 'downloading'
+          ? `Baixando ${updateStatus.percent}%`
+          : updateStatus.status === 'error'
+            ? 'Tentar novamente'
+            : 'Verificar atualizações'
+
+  const handleUpdateButton = () => {
+    if (updateStatus.status === 'downloaded') {
+      void window.ponto.installUpdate().catch((reason: unknown) => {
+        setUpdateStatus({ status: 'error', message: errorMessage(reason) })
+      })
+      return
+    }
+    void window.ponto.checkForUpdates().then(setUpdateStatus)
+  }
 
   const currentEmployee = useMemo(
     () => snapshot?.employees.find((employee) => employee.id === selectedEmployeeId) ?? snapshot?.employees[0],
@@ -193,6 +230,22 @@ function App() {
               </select>
               <ChevronDown size={14} className="select-chevron" />
             </label>
+            {updateStatus.status !== 'unsupported' && (
+              <button
+                className={`button update-button ${updateStatus.status === 'downloaded' ? 'button-primary' : 'button-secondary'}`}
+                onClick={handleUpdateButton}
+                disabled={updateButtonBusy}
+                title={updateStatus.status === 'error' ? updateStatus.message : undefined}
+                aria-label={updateButtonLabel}
+              >
+                {updateButtonBusy
+                  ? <LoaderCircle className="spin" size={14} />
+                  : updateStatus.status === 'downloaded'
+                    ? <Download size={14} />
+                    : <RefreshCw size={14} />}
+                {updateButtonLabel}
+              </button>
+            )}
           </div>
         </header>
 

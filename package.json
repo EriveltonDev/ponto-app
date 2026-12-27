@@ -5,6 +5,10 @@
   "type": "module",
   "main": "out/main/index.js",
   "description": "Aplicativo desktop para controle de jornada e banco de horas",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EriveltonDev/ponto-app.git"
+  },
   "scripts": {
     "dev": "node ./node_modules/electron/install.js && prisma generate && electron-vite dev",
     "build": "prisma generate && electron-vite build && tsc --noEmit -p tsconfig.main.json && tsc -p tsconfig.app.json --noEmit",
@@ -16,6 +20,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
+    "electron-updater": "^6.8.12",
     "lucide-react": "^1.91.0",
     "pdfkit": "^0.21.0",
     "react": "^19.3.1",
@@ -38,6 +43,14 @@
   "build": {
     "appId": "br.com.ponto.desktop",
     "productName": "Ponto",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "EriveltonDev",
+        "repo": "ponto-app",
+        "releaseType": "release"
+      }
+    ],
     "directories": {
       "output": "release"
     },
