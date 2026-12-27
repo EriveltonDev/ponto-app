@@ -1,0 +1,66 @@
+{
+  "name": "ponto",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "out/main/index.js",
+  "description": "Aplicativo desktop para controle de jornada e banco de horas",
+  "scripts": {
+    "dev": "node ./node_modules/electron/install.js && prisma generate && electron-vite dev",
+    "build": "prisma generate && electron-vite build && tsc --noEmit -p tsconfig.main.json && tsc -p tsconfig.app.json --noEmit",
+    "lint": "oxlint",
+    "package": "npm run build && electron-builder",
+    "preview": "electron-vite preview",
+    "prisma:generate": "prisma generate",
+    "test": "node --experimental-strip-types --test tests/accounting.test.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "lucide-react": "^1.91.0",
+    "pdfkit": "^0.21.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pdfkit": "^0.17.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "oxlint": "^1.97.0",
+    "prisma": "^6.19.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3"
+  },
+  "build": {
+    "appId": "br.com.ponto.desktop",
+    "productName": "Ponto",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "prisma/migrations",
+        "to": "prisma/migrations"
+      }
+    ],
+    "asarUnpack": [
+      "**/node_modules/.prisma/**",
+      "**/node_modules/@prisma/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

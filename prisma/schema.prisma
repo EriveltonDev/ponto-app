@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id            Int          @id @default(autoincrement())
+  cpf           String       @unique
+  fullName      String
+  minutesPerDay Int
+  createdAt     DateTime     @default(now())
+  punches       Punch[]
+  adjustments   Adjustment[]
+}
+
+model Punch {
+  id         Int      @id @default(autoincrement())
+  employeeId Int
+  date       String
+  sequence   Int
+  punchedAt  DateTime
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, date, sequence])
+  @@index([employeeId, date])
+}
+
+model Holiday {
+  date String @id
+  name String
+}
+
+model Workday {
+  weekday   Int     @id
+  isWorkday Boolean @default(false)
+}
+
+model Adjustment {
+  id          Int       @id @default(autoincrement())
+  employeeId  Int
+  date        String
+  sequence    Int
+  requestedAt DateTime
+  reason      String
+  status      String    @default("PENDING")
+  createdAt   DateTime  @default(now())
+  reviewedAt  DateTime?
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, date])
+}
+
+model Setting {
+  key   String @id
+  value String
+}
