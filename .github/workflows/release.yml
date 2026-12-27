@@ -9,7 +9,40 @@ permissions:
   contents: write
 
 jobs:
+  prepare-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Criar rascunho do release para receber os instaladores
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const tag = context.ref.replace('refs/tags/', '')
+            try {
+              const { data: existing } = await github.rest.repos.getReleaseByTag({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                tag,
+              })
+              if (!existing.draft) {
+                throw new Error(`O release ${tag} já foi publicado; use uma nova tag para publicar outros assets.`)
+              }
+              core.info(`Rascunho existente encontrado para ${tag}`)
+            } catch (error) {
+              if (error.status !== 404) throw error
+              const { data: release } = await github.rest.repos.createRelease({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                tag_name: tag,
+                name: tag,
+                draft: true,
+                prerelease: false,
+                generate_release_notes: true,
+              })
+              core.info(`Rascunho ${release.html_url} criado`)
+            }
+
   release-windows:
+    needs: prepare-release
     runs-on: windows-latest
     steps:
       - name: Baixar o código
@@ -62,3 +95,29 @@ jobs:
         run: npm run package -- --linux deb --publish always
         env:
           GH_TOKEN: ${{ github.token }}
+
+  publish-release:
+    needs: release-linux
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publicar release após anexar todos os instaladores
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const tag = context.ref.replace('refs/tags/', '')
+            const { data: release } = await github.rest.repos.getReleaseByTag({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag,
+            })
+            if (!release.draft) {
+              core.info(`O release ${tag} já está publicado`)
+              return
+            }
+            const { data: published } = await github.rest.repos.updateRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              release_id: release.id,
+              draft: false,
+            })
+            core.info(`Release publicado: ${published.html_url}`)
